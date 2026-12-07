@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -7,68 +7,63 @@ gsap.registerPlugin(ScrollTrigger);
 // Authentic Project Data based on your engineering portfolio
 const projectsData = [
   {
-    title: "Notice Hub",
+    title: "Chaitanya Hi-Tech Nursery",
     category: "Full-Stack Architecture",
-    description: "Consolidates university announcements and streamlines real-time student communication with high uptime.",
-    tags: ["React", "Node.js", "Express", "MongoDB"],
+    description: "Full-stack nursery management platform with customer and admin workflows, JWT authentication, RBAC, inventory management, and order tracking.",
+    tags: ["Next.js", "Node.js", "PostgreSQL", "JWT"],
     match: "99%",
-    episode: "S01 E01"
+    image: "/project-images/chaitanya-hi-tech-nursery.jpeg"
   },
   {
-    title: "Multi-Tenant SaaS Platform",
-    category: "Cloud & Distributed Systems",
-    description: "Containerized enterprise SaaS featuring strict database isolation and granular role-based access control.",
-    tags: ["Docker", "PostgreSQL", "Node.js", "Express"],
-    match: "98%",
-    episode: "S01 E02"
+    title: "PairPilot",
+    category: "Real-Time Collaboration",
+    description: "Real-time collaborative code editor with multi-user synchronization, WebSocket communication, shared rooms, and secure persistent storage.",
+    tags: ["Next.js", "Monaco Editor", "Socket.IO", "Supabase"],
+    match: "98%"
   },
   {
-    title: "Payment Gateway System",
-    category: "Fintech Architecture",
-    description: "Simulates complex transaction state management, webhook verification, and multi-method processing.",
-    tags: ["JavaScript", "PostgreSQL", "REST APIs", "Docker"],
+    title: "Movie-Recommender",
+    category: "Machine Learning",
+    description: "Content-based movie recommendation system using Cosine Similarity and an interactive Streamlit interface.",
+    tags: ["Python", "Pandas", "Scikit-learn", "Streamlit"],
     match: "97%",
-    episode: "S01 E03"
+    image: "/project-images/movie-recommender.jpeg"
   },
   {
-    title: "Productivity Suite Extension",
-    category: "Client-Side Engineering",
-    description: "Custom Chrome extension built with Chrome APIs and advanced JavaScript for task automation and management.",
-    tags: ["JavaScript", "Chrome APIs", "Tailwind CSS", "HTML5"],
+    title: "AI Career Assistant Chatbot",
+    category: "Generative AI",
+    description: "AI career and interview assistant providing guidance, interview support, and personalized learning roadmaps with Google Gemini.",
+    tags: ["Python", "Streamlit", "Gemini API"],
     match: "99%",
-    episode: "S01 E04"
+    image: "/project-images/ai-career-chatbot.jpeg"
   },
   {
-    title: "AI & ML Diagnostic Engine",
+    title: "Placement Practice Platform",
+    category: "Software Development Internship",
+    description: "Daily placement and competitive-exam practice platform built with Next.js, Tailwind CSS, Server Actions, Supabase authentication, and AI-assisted content.",
+    tags: ["Next.js", "Tailwind CSS", "Supabase", "Vercel"],
+    match: "96%"
+  },
+  {
+    title: "Full-Stack REST Services",
+    category: "Backend Engineering",
+    description: "REST API and authentication workflows built with Node.js, Express.js, JWT, PostgreSQL, Docker, and API testing tools.",
+    tags: ["Node.js", "Express.js", "REST APIs", "Docker"],
+    match: "99%"
+  },
+  {
+    title: "AI/ML Explorations",
     category: "Artificial Intelligence",
-    description: "Intelligent data processing pipeline leveraging machine learning models and NLP workflows.",
-    tags: ["Python", "Machine Learning", "NLP", "AWS"],
-    match: "96%",
-    episode: "S01 E05"
+    description: "Machine learning and computer vision explorations using TensorFlow, Keras, Scikit-learn, Pandas, NumPy, and YOLOv8.",
+    tags: ["TensorFlow", "Keras", "Python", "YOLOv8"],
+    match: "100%"
   },
   {
-    title: "Algorithmic Problem Solver",
-    category: "Competitive Programming",
-    description: "Optimized data structure solutions across LeetCode, CodeChef, and GeeksforGeeks platforms.",
-    tags: ["Data Structures", "Algorithms", "C++", "JavaScript"],
-    match: "99%",
-    episode: "S01 E06"
-  },
-  {
-    title: "Portfolio Cinematics v2.6",
-    category: "UI/UX & Animation",
-    description: "Award-winning dark studio interactive portfolio featuring GSAP physics and responsive layouts.",
-    tags: ["React", "GSAP", "Tailwind CSS", "Framer Motion"],
-    match: "100%",
-    episode: "S01 E07"
-  },
-  {
-    title: "Cloud CI/CD Pipeline",
-    category: "DevOps & Infrastructure",
-    description: "Automated deployment workflows using GitHub Actions and containerized Docker environments.",
-    tags: ["Docker", "GitHub Actions", "CI/CD", "Render"],
-    match: "98%",
-    episode: "S01 E08"
+    title: "HackerRank API & Backend Practice",
+    category: "Skills Certification",
+    description: "Advanced SQL, intermediate REST APIs, Node.js, and React certification practice covering backend and frontend problem solving.",
+    tags: ["SQL", "REST APIs", "Node.js", "React"],
+    match: "98%"
   }
 ];
 
@@ -79,6 +74,46 @@ const Projects = () => {
   const cardsRef = useRef([]);
   const mobileCardsRef = useRef([]);
   const mobileCarouselRef = useRef(null);
+  const modalRef = useRef(null);
+  const modalPanelRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const [previewProject, setPreviewProject] = useState(null);
+
+  useEffect(() => {
+    if (!previewProject) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    if (modalRef.current && modalPanelRef.current) {
+      gsap.fromTo(
+        modalRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+      );
+      gsap.fromTo(
+        modalPanelRef.current,
+        { opacity: 0, scale: 0.92, y: 24 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.3)' }
+      );
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setPreviewProject(null);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [previewProject]);
+
+  const openPreview = (project) => {
+    if (project.image) setPreviewProject(project);
+  };
 
   useEffect(() => {
     let ctx = gsap.context(() => {
@@ -281,17 +316,18 @@ const Projects = () => {
               className="hidden md:block absolute w-[80vw] md:w-[33vw] max-w-[380px] aspect-[16/10] will-change-transform"
               style={{ zIndex: 10 + i }}
             >
-              <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414]/95 backdrop-blur-2xl shadow-[0_25px_50px_rgba(0,0,0,0.9)] transition-all duration-500 group hover:scale-[1.04] hover:border-red-600 hover:shadow-[0_35px_80px_rgba(229,9,20,0.35)] hover:-translate-y-2 cursor-pointer relative z-10 p-7 flex flex-col justify-between">
+              <button
+                type="button"
+                onClick={() => openPreview(project)}
+                aria-label={project.image ? `Open preview for ${project.title}` : `${project.title} project`}
+                className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414]/95 backdrop-blur-2xl shadow-[0_25px_50px_rgba(0,0,0,0.9)] transition-all duration-500 group hover:scale-[1.04] hover:border-red-600 hover:shadow-[0_35px_80px_rgba(229,9,20,0.35)] hover:-translate-y-2 cursor-pointer relative z-10 p-7 flex flex-col justify-between"
+              >
                 
                 {/* Top Card Header */}
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-red-500 bg-red-600/10 px-2.5 py-1 rounded border border-red-600/20">
-                    {project.episode}
+                    Project
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
-                    <span className="text-[10px] font-mono border border-white/30 px-1 text-white/70">HD</span>
-                  </div>
                 </div>
 
                 {/* Middle Title & Description */}
@@ -318,7 +354,7 @@ const Projects = () => {
 
                 {/* Red Glowing Corner Accent */}
                 <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-red-600 group-hover:shadow-[0_0_15px_#E50914] transition-all" />
-              </div>
+              </button>
             </div>
           ))}
 
@@ -351,12 +387,16 @@ const Projects = () => {
             ref={el => mobileCardsRef.current[i] = el}
             className="shrink-0 w-[78vw] aspect-[16/11] snap-center will-change-transform relative z-10"
           >
-            <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414] p-6 flex flex-col justify-between shadow-[0_20px_40px_rgba(0,0,0,0.9)]">
+            <button
+              type="button"
+              onClick={() => openPreview(project)}
+              aria-label={project.image ? `Open preview for ${project.title}` : `${project.title} project`}
+              className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414] p-6 flex flex-col justify-between shadow-[0_20px_40px_rgba(0,0,0,0.9)]"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono font-bold tracking-widest text-red-500 bg-red-600/10 px-2 py-0.5 rounded">
-                  {project.episode}
+                  Project
                 </span>
-                <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-black text-white">{project.title}</h3>
@@ -369,10 +409,53 @@ const Projects = () => {
                   </span>
                 ))}
               </div>
-            </div>
+            </button>
           </div>
         ))}
       </div>
+
+      {previewProject && (
+        <div
+          ref={modalRef}
+          role="presentation"
+          className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 backdrop-blur-md px-4 py-8"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setPreviewProject(null);
+          }}
+        >
+          <div
+            ref={modalPanelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-preview-title"
+            className="relative w-full max-w-6xl max-h-[92vh] rounded-2xl border border-white/15 bg-[#111111] shadow-[0_30px_100px_rgba(0,0,0,0.95)] p-4 md:p-6"
+          >
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={() => setPreviewProject(null)}
+              aria-label="Close project preview"
+              className="absolute -top-3 -right-3 z-10 w-11 h-11 rounded-full border border-white/20 bg-red-600 text-white text-2xl leading-none flex items-center justify-center shadow-[0_8px_30px_rgba(229,9,20,0.55)] hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-white"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+
+            <h2
+              id="project-preview-title"
+              className="mb-4 pr-12 text-xl md:text-3xl font-black text-white"
+            >
+              {previewProject.title}
+            </h2>
+            <div className="flex items-center justify-center max-h-[calc(92vh-90px)]">
+              <img
+                src={previewProject.image}
+                alt={`Screenshot of ${previewProject.title} project page`}
+                className="block w-full h-auto max-h-[calc(92vh-120px)] object-contain rounded-lg border border-white/10"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
     </section>
   );

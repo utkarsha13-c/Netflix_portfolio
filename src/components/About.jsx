@@ -4,6 +4,17 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const TechIcon = ({ type }) => {
+  return (
+    <img
+      src={`/icons/${type}.svg`}
+      alt=""
+      className={`w-5 h-5 object-contain ${type === 'gemini' ? 'rounded-full bg-gradient-to-br from-blue-400 via-violet-500 to-pink-500 p-[2px] drop-shadow-[0_0_6px_rgba(139,92,246,0.8)]' : ''} ${type === 'github' || type === 'express' || type === 'next' ? 'invert' : ''}`}
+      aria-hidden="true"
+    />
+  );
+};
+
 const About = () => {
   const sectionRef = useRef(null);
   const cardRefs = useRef([]);
@@ -72,12 +83,10 @@ const About = () => {
         <div className="flex flex-col items-start space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-black/80 backdrop-blur-2xl border border-red-600/40 text-xs font-mono uppercase tracking-widest text-white shadow-2xl">
             <span className="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-            <span className="text-red-500 font-bold">EPISODE 01</span>
-            <span className="text-white/40">|</span>
             <span>ABOUT THE ENGINEER</span>
           </div>
           <h2 className="text-4xl md:text-6xl font-black tracking-tighter text-white">
-            EPISODE SYNOPSIS <br />
+            ABOUT UTKARSHA <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-600 to-red-700 drop-shadow-[0_0_30px_rgba(229,9,20,0.4)]">
               ORIGIN & VISION.
             </span>
@@ -105,19 +114,19 @@ const About = () => {
             </div>
             
             <div className="space-y-5 relative z-10">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold">Cast & Background</h3>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold">About Me</h3>
               <p className="text-lg md:text-xl font-medium text-white/90 leading-relaxed">
-                I am <span className="text-white font-bold drop-shadow">Dasari Venkata Ratna Sri Sushmita</span>, a B.Tech student in Artificial Intelligence and Machine Learning at Aditya Engineering College.
+                I am <span className="text-white font-bold drop-shadow">Utkarsha Chavan</span>, a final-year Computer Engineering student at RMD Sinhgad School of Engineering, Pune.
               </p>
               <p className="text-sm md:text-base text-white/60 font-light leading-relaxed">
-                My technical narrative bridges rigorous algorithmic problem-solving with full-stack software architecture, translating complex backend logic into seamless, high-performance interfaces.
+                My foundation spans Java, Python, SQL, object-oriented programming, database systems, and data structures, with hands-on experience building full-stack applications and AI-enabled tools.
               </p>
             </div>
             
             <div className="pt-8 flex flex-wrap gap-2 relative z-10">
               <span className="px-3.5 py-1.5 rounded bg-white/5 border border-white/10 text-xs font-mono text-white/80">AI & ML</span>
               <span className="px-3.5 py-1.5 rounded bg-white/5 border border-white/10 text-xs font-mono text-white/80">Full-Stack Development</span>
-              <span className="px-3.5 py-1.5 rounded bg-white/5 border border-white/10 text-xs font-mono text-white/80">System Architecture</span>
+              <span className="px-3.5 py-1.5 rounded bg-white/5 border border-white/10 text-xs font-mono text-white/80">REST APIs</span>
             </div>
           </div>
 
@@ -139,26 +148,35 @@ const About = () => {
             </div>
             
             <div className="space-y-5 relative z-10">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold">Milestones & Accolades</h3>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold">Education & Milestones</h3>
               <ul className="space-y-3.5 text-sm text-white/80 font-light">
                 <li className="flex items-start gap-2.5">
                   <span className="text-red-500 font-bold">&#8250;</span>
-                  <span>National Semi-Finalist in <strong className="text-white">Flipkart GRiD 7.0</strong> competition.</span>
+                  <span><strong className="text-white">B.Tech Computer Engineering</strong> — RMD Sinhgad School of Engineering, CGPA 8.47/10 (2023–2027).</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-red-500 font-bold">&#8250;</span>
-                  <span>Member of the elite <strong className="text-white">AlgoUniversity Tech Fellowship</strong> for advanced data structures.</span>
+                  <span><strong className="text-white">HSC</strong> — Shardabai Pawar Vidyaniketan Jr. College, 75% (2021–2022).</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-red-500 font-bold">&#8250;</span>
-                  <span>Certified <strong className="text-white">GitHub Foundations</strong> & <strong className="text-white">AWS Certified AI Practitioner</strong>.</span>
+                  <span><strong className="text-white">CBSE</strong> — Sunshine English Medium School, 81% (2011–2021).</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-red-500 font-bold">&#8250;</span>
+                  <span>Selected as a <strong className="text-white">Lila Girl Scholar</strong> by the Lila Poonawalla Foundation.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-red-500 font-bold">&#8250;</span>
+                  <span>Participated in industrial visits, career guidance, and professional development workshops.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-red-500 font-bold">&#8250;</span>
+                  <span>Certified in <strong className="text-white">AI/ML, Big Data, IoT, Python</strong>, and Prompt Engineering.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="pt-6 font-mono text-xs text-white/40 relative z-10">
-              // SEASON_01 HIGHLIGHTS
-            </div>
           </div>
 
           {/* Card 3: Technical Ecosystem (Span 12) */}
@@ -180,11 +198,34 @@ const About = () => {
             </div>
             
             <div className="flex flex-wrap items-center gap-3 relative z-10">
-              {['React', 'Node.js', 'Express', 'PostgreSQL', 'MongoDB', 'Docker', 'JavaScript'].map((tech, idx) => (
+              {[
+                ['React.js', 'react'],
+                ['Next.js', 'next'],
+                ['Node.js', 'node'],
+                ['PostgreSQL', 'postgres'],
+                ['MongoDB', 'mongo'],
+                ['Docker', 'docker'],
+                ['Python', 'python'],
+                ['Java', 'java'],
+                ['Supabase', 'supabase'],
+                ['Gemini API', 'gemini'],
+                ['Git', 'git'],
+                ['GitHub', 'github'],
+                ['Postman', 'postman'],
+                ['MySQL', 'mysql'],
+                ['Streamlit', 'streamlit'],
+                ['JavaScript', 'javascript'],
+                ['Express.js', 'express'],
+                ['Tailwind CSS', 'tailwind'],
+                ['WebSockets', 'websockets'],
+                ['GitHub Actions', 'githubactions'],
+                ['Pandas', 'pandas'],
+              ].map(([tech, icon]) => (
                 <span
-                  key={idx}
-                  className="px-4 py-2 rounded bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-white shadow-inner hover:bg-red-600/20 hover:border-red-600/40 hover:scale-105 transition-all"
+                  key={tech}
+                  className="flex items-center gap-2 px-4 py-2 rounded bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-white shadow-inner hover:bg-red-600/20 hover:border-red-600/40 hover:scale-105 transition-all"
                 >
+                  <TechIcon type={icon} />
                   {tech}
                 </span>
               ))}

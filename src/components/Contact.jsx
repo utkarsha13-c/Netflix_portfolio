@@ -1,17 +1,22 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+
+const RECEIVER_EMAIL = 'utkarsha.chavan1307@gmail.com';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INITIAL_FORM_DATA = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  message: '',
+  permission: false,
+};
 
 const Contact = () => {
   const ref = useRef(null);
-  
-  // React Form State tracking
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    message: '',
-    permission: false
-  });
+  const submissionLock = useRef(false);
+  const [submissionStatus, setSubmissionStatus] = useState({ type: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -28,21 +33,79 @@ const Contact = () => {
       ...prev,
       [id]: type === 'checkbox' ? checked : value
     }));
+    setSubmissionStatus({ type: '', message: '' });
   };
 
-  // Handle form submission logic
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.permission) {
-      alert("Please accept the contact permission checkbox.");
+    if (submissionLock.current) return;
+
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!firstName || !lastName || !email || !message) {
+      setSubmissionStatus({ type: 'error', message: 'Please complete all fields before sending.' });
       return;
     }
 
-    console.log("Form Data Submitted Successfully:", formData);
-    alert(`Thanks ${formData.firstName}! Message captured successfully.`);
-    
-    setFormData({ firstName: '', lastName: '', email: '', message: '', permission: false });
+    if (!EMAIL_PATTERN.test(email)) {
+      setSubmissionStatus({ type: 'error', message: 'Please enter a valid email address.' });
+      return;
+    }
+
+    if (!formData.permission) {
+      setSubmissionStatus({ type: 'error', message: 'Please accept the contact permission checkbox.' });
+      return;
+    }
+
+    submissionLock.current = true;
+    setIsSubmitting(true);
+    setSubmissionStatus({ type: '', message: '' });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firstName, lastName, email, message, permission: formData.permission }),
+      });
+      const responseText = await response.text();
+      let result = null;
+
+      if (responseText.trim()) {
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          throw new Error('The contact service returned an unreadable response. Please try again later.');
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(result?.error || `The contact service could not send your message (HTTP ${response.status}).`);
+      }
+
+      if (!result || result.success !== true) {
+        throw new Error('The contact service returned an empty or unexpected response. Please try again later.');
+      }
+
+      setSubmissionStatus({
+        type: 'success',
+        message: "Thank you for reaching out! I'll get back to you soon.",
+      });
+      setFormData(INITIAL_FORM_DATA);
+    } catch (error) {
+      const message = error instanceof TypeError
+        ? 'Could not reach the contact service. Please try again later.'
+        : error instanceof Error
+          ? error.message
+          : 'Unable to send your message. Please try again later.';
+      setSubmissionStatus({ type: 'error', message });
+    } finally {
+      submissionLock.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -79,7 +142,7 @@ const Contact = () => {
           <div className="flex items-center justify-between mb-12 md:mb-16">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-red-600/10 border border-red-600/30 text-xs font-mono uppercase tracking-widest text-red-500">
               <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping"></span>
-              <span>EPISODE 04 // GET IN TOUCH</span>
+              <span>GET IN TOUCH</span>
             </div>
             <span className="text-xs font-mono text-white/40 tracking-wider hidden md:block">
               // LET'S BUILD SOMETHING CINEMATIC
@@ -120,6 +183,8 @@ const Contact = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Email Address" 
+                    pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                    autoComplete="email"
                     required
                     className="w-full bg-transparent border-b border-white/20 pb-3 text-lg focus:outline-none focus:border-red-600 transition-colors placeholder-white/40 font-medium rounded-none text-white"
                   />
@@ -145,6 +210,18 @@ const Contact = () => {
             <div className="flex flex-col md:flex-row gap-12 mt-4 pt-6 border-t border-white/10">
               {/* Left text */}
               <div className="flex-1 flex items-start gap-4 text-sm font-light text-white/70">
+                  <div className="space-y-2">
+                    <a href={`mailto:${RECEIVER_EMAIL}`} className="flex items-center gap-2 hover:text-red-500 transition-colors">
+                      <img src="/icons/gmail.svg" alt="" className="w-5 h-5" />
+                      <span>{RECEIVER_EMAIL}</span>
+                    </a>
+                    <a href="tel:+918624813074" className="block hover:text-red-500 transition-colors">
+                      +91 8624813074
+                    </a>
+                    <span className="block">Pune, Maharashtra</span>
+                  </div>
+                </div>
+                <div className="flex-1 flex items-start gap-4 text-sm font-light text-white/70">
                 <input 
                   type="checkbox" 
                   id="permission" 
@@ -170,9 +247,10 @@ const Contact = () => {
                   
                   <button 
                     type="submit" 
-                    className="px-8 py-3.5 rounded bg-red-600 text-white font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-red-700 transition-all duration-300 group whitespace-nowrap shadow-[0_0_20px_rgba(229,9,20,0.6)] hover:scale-105"
+                    disabled={isSubmitting}
+                    className="px-8 py-3.5 rounded bg-red-600 text-white font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300 group whitespace-nowrap shadow-[0_0_20px_rgba(229,9,20,0.6)] hover:scale-105"
                   >
-                    Send Message
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                     <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
@@ -180,6 +258,19 @@ const Contact = () => {
                 </div>
               </div>
             </div>
+            {submissionStatus.message && (
+              <p
+                role={submissionStatus.type === 'error' ? 'alert' : 'status'}
+                aria-live={submissionStatus.type === 'error' ? 'assertive' : 'polite'}
+                className={`rounded-lg border px-4 py-3 text-sm backdrop-blur-md ${
+                  submissionStatus.type === 'success'
+                    ? 'border-green-500/30 bg-green-500/10 text-green-300'
+                    : 'border-red-500/30 bg-red-500/10 text-red-300'
+                }`}
+              >
+                {submissionStatus.message}
+              </p>
+            )}
           </form>
 
         </motion.div>

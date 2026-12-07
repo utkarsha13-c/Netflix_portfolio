@@ -4,42 +4,66 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const skillIconMap = {
+  'React.js': 'react',
+  'Next.js': 'next',
+  'JavaScript': 'javascript',
+  'Tailwind CSS': 'tailwind',
+  'Node.js': 'node',
+  'Express.js': 'express',
+  'PostgreSQL': 'postgres',
+  'MySQL': 'mysql',
+  'MongoDB': 'mongo',
+  'Supabase': 'supabase',
+  'Streamlit': 'streamlit',
+  'Gemini API': 'gemini',
+  'Git': 'git',
+  'GitHub': 'github',
+  'Docker': 'docker',
+  'Postman': 'postman',
+  'Java': 'java',
+  'Python': 'python',
+  'Pandas': 'pandas',
+  'GitHub Actions': 'githubactions',
+  'WebSockets': 'websockets',
+};
+
 const skillCategories = [
   { 
     title: 'Frontend Engineering', 
-    desc: 'Crafting responsive and interactive user interfaces using React, JavaScript, HTML5, CSS3, and Tailwind CSS.', 
+    desc: 'Crafting responsive interfaces using React.js, Next.js, JavaScript, HTML, CSS, and Tailwind CSS.',
     tag: 'UI / INTERACTION',
-    skills: ['React', 'JavaScript', 'Tailwind CSS', 'HTML5', 'CSS3'] 
+    skills: ['React.js', 'Next.js', 'JavaScript', 'Tailwind CSS', 'HTML', 'CSS']
   },
   { 
     title: 'Backend & Databases', 
-    desc: 'Building secure REST APIs, authentication flows, server-side applications, and high-performance database architectures.', 
+    desc: 'Building REST APIs, authentication flows, server-side applications, and database-backed systems.',
     tag: 'ARCHITECTURE',
-    skills: ['Node.js', 'Express', 'PostgreSQL', 'MongoDB', 'DQL'] 
+    skills: ['Node.js', 'Express.js', 'PostgreSQL', 'MySQL', 'MongoDB', 'Supabase']
   },
   { 
     title: 'AI & Machine Learning', 
-    desc: 'Developing intelligent applications leveraging NLP, generative AI workflows, computer vision, and LLM systems.', 
+    desc: 'Building intelligent applications with TensorFlow, Keras, Scikit-learn, generative AI, and computer vision.',
     tag: 'INTELLIGENCE',
-    skills: ['NLP', 'Generative AI', 'Computer Vision', 'LLMs', 'AWS AI'] 
+    skills: ['TensorFlow', 'Keras', 'Scikit-learn', 'Gemini API', 'YOLOv8', 'Streamlit']
   },
   { 
     title: 'Cloud & DevOps', 
-    desc: 'Deploying and scaling production-grade applications using Docker containers, GitHub Actions, and CI/CD pipelines.', 
+    desc: 'Using Git, GitHub, Docker, Postman, pgAdmin, Jupyter Notebook, and cloud deployment platforms.',
     tag: 'INFRASTRUCTURE',
-    skills: ['Docker', 'GitHub', 'CI/CD Pipelines', 'Render', 'Docker Hub'] 
+    skills: ['Git', 'GitHub', 'Docker', 'Postman', 'pgAdmin', 'Vercel']
   },
   { 
     title: 'Algorithmic Problem Solving', 
-    desc: 'Optimizing data structures and solving complex algorithmic challenges across competitive programming platforms.', 
+    desc: 'Applying strong fundamentals in DSA, OOP, DBMS, SQL, and algorithmic problem-solving.',
     tag: 'COMPETITIVE',
-    skills: ['Data Structures', 'Algorithms', 'LeetCode', 'CodeChef', 'GFG'] 
+    skills: ['Data Structures', 'Algorithms', 'OOP', 'DBMS', 'SQL']
   },
   { 
     title: 'Tools & Ecosystem', 
-    desc: 'Equipped with industry-grade instruments for version control, productivity extensions, and workflow management.', 
+    desc: 'Working across Java, Python, JavaScript, REST APIs, JWT, WebSockets, and collaborative development workflows.',
     tag: 'PRODUCTIVITY',
-    skills: ['Git', 'Chrome APIs', 'Adobe Express', 'Google Cloud', 'VS Code'] 
+    skills: ['Java', 'Python', 'JavaScript', 'REST APIs', 'JWT', 'WebSockets']
   },
 ];
 
@@ -241,6 +265,13 @@ const Skills = () => {
                   key={sIdx}
                   className="text-xs font-mono text-white/80 bg-white/5 border border-white/10 px-3 py-1 rounded group-hover:border-red-600/30 transition-colors"
                 >
+                  {skillIconMap[skill] && (
+                    <img
+                      src={`/icons/${skillIconMap[skill]}.svg`}
+                      alt=""
+                      className="inline-block w-4 h-4 mr-1.5 align-text-bottom object-contain"
+                    />
+                  )}
                   {skill}
                 </span>
               ))}
